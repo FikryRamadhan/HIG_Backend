@@ -1,0 +1,225 @@
+import fetch from "node-fetch";
+
+const BASE_URL = "http://localhost:3500"; // Ganti dengan port yang sesuai
+
+// --- Data untuk di ganti ---
+const loginCredentials = {
+  email: "owner@example.com", // Ganti dengan email owner
+  password: "password", // Ganti dengan password owner
+};
+
+const newUserData = {
+  username: "testuser",
+  email: "testuser@example.com",
+  password: "password123",
+  role: "staff",
+};
+
+const newProductData = {
+  name: "New Product",
+  description: "A brand new product",
+  price: 19.99,
+  stock: 100,
+};
+
+const newPurchaseData = {
+  items: [
+    {
+      productId: 1, // ganti dengan product id
+      quantity: 2,
+    },
+  ],
+};
+
+const updatedStockData = {
+  items: [
+    {
+      productId: 1, // ganti dengan product id
+      quantity: 50,
+    },
+  ],
+};
+// --- Data untuk di ganti ---
+
+const testEndpoints = async () => {
+  let token = "";
+
+  // 1. Login
+  try {
+    console.log("--- Testing Login ---");
+    const response = await fetch(`${BASE_URL}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(loginCredentials),
+    });
+    const data = await response.json();
+    if (response.ok) {
+      token = data.token;
+      console.log("Login successful. Token:", token);
+    } else {
+      console.error("Login failed:", data);
+      return; // Stop if login fails
+    }
+  } catch (error) {
+    console.error("Error during login:", error);
+    return;
+  }
+
+  // 2. User Endpoints
+  console.log("\n--- Testing User Endpoints ---");
+  try {
+    const headers = {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    };
+
+    // GET all users
+    let response = await fetch(`${BASE_URL}/api/users`, { headers });
+    console.log("GET /api/users:", await response.json());
+
+    // CREATE user
+    response = await fetch(`${BASE_URL}/api/users`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(newUserData),
+    });
+    const newUser = await response.json();
+    console.log("POST /api/users:", newUser);
+
+    if (newUser.id) {
+      // GET user by ID
+      response = await fetch(`${BASE_URL}/api/users/${newUser.id}`, {
+        headers,
+      });
+      console.log(`GET /api/users/${newUser.id}:`, await response.json());
+
+      // UPDATE user
+      response = await fetch(`${BASE_URL}/api/users/${newUser.id}`, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({ ...newUserData, username: "updateduser" }),
+      });
+      console.log(`PUT /api/users/${newUser.id}:`, await response.json());
+
+      // DELETE user
+      response = await fetch(`${BASE_URL}/api/users/${newUser.id}`, {
+        method: "DELETE",
+        headers,
+      });
+      console.log(
+        `DELETE /api/users/${newUser.id}:`,
+        response.status,
+        response.statusText
+      );
+    }
+  } catch (error) {
+    console.error("Error testing user endpoints:", error);
+  }
+
+  // 3. Product Endpoints
+  console.log("\n--- Testing Product Endpoints ---");
+  try {
+    const headers = {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    };
+
+    // GET all products
+    let response = await fetch(`${BASE_URL}/api/products`, { headers });
+    console.log("GET /api/products:", await response.json());
+
+    // CREATE product
+    response = await fetch(`${BASE_URL}/api/products`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(newProductData),
+    });
+    const newProduct = await response.json();
+    console.log("POST /api/products:", newProduct);
+
+    if (newProduct.id) {
+      // GET product by ID
+      response = await fetch(`${BASE_URL}/api/products/${newProduct.id}`, {
+        headers,
+      });
+      console.log(
+        `GET /api/products/${newProduct.id}:`,
+        await response.json()
+      );
+
+      // UPDATE product
+      response = await fetch(`${BASE_URL}/api/products/${newProduct.id}`, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({ ...newProductData, price: 29.99 }),
+      });
+      console.log(`PUT /api/products/${newProduct.id}:`, await response.json());
+
+      // DELETE product
+      response = await fetch(`${BASE_URL}/api/products/${newProduct.id}`, {
+        method: "DELETE",
+        headers,
+      });
+      console.log(
+        `DELETE /api/products/${newProduct.id}:`,
+        response.status,
+        response.statusText
+      );
+    }
+  } catch (error) {
+    console.error("Error testing product endpoints:", error);
+  }
+
+  // 4. Purchase Endpoints
+  console.log("\n--- Testing Purchase Endpoints ---");
+  try {
+    const headers = {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    };
+    // CREATE purchase
+    const response = await fetch(`${BASE_URL}/api/purchases`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(newPurchaseData),
+    });
+    const newPurchase = await response.json();
+    console.log("POST /api/purchases:", newPurchase);
+    if (newPurchase.id) {
+      // CANCEL purchase
+      const cancelResponse = await fetch(
+        `${BASE_URL}/api/purchases/cancel/${newPurchase.id}`,
+        {
+          method: "PUT",
+          headers,
+        }
+      );
+      console.log(
+        `PUT /api/purchases/cancel/${newPurchase.id}:`,
+        await cancelResponse.json()
+      );
+    }
+  } catch (error) {
+    console.error("Error testing purchase endpoints:", error);
+  }
+
+  // 5. Stock Endpoints
+  console.log("\n--- Testing Stock Endpoints ---");
+  try {
+    const headers = {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    };
+    // UPDATE stock
+    const response = await fetch(`${BASE_URL}/api/stock/update`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(updatedStockData),
+    });
+    console.log("POST /api/stock/update:", await response.json());
+  } catch (error) {
+    console.error("Error testing stock endpoints:", error);
+  }
+};
+
+testEndpoints();
